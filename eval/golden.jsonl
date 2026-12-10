@@ -1,3 +1,48 @@
-{"question": "Why is my App Service CPU high after a deploy?", "expected": "runbooks/high-cpu-app-service.md"}
-{"question": "The release pipeline fails at deploy but the build passes", "expected": "runbooks/failed-pipeline-deploy.md"}
-{"question": "Which security group allows SSH from anywhere?", "expected": "iac/network.tf"}
+{"question": "Why is my App Service CPU high after a deploy?", "expected": "runbooks/high-cpu-app-service.md", "category": "keyword"}
+{"question": "The release pipeline fails at deploy but the build passes", "expected": "runbooks/failed-pipeline-deploy.md", "category": "keyword"}
+{"question": "How do I drain and cordon an AKS node that is NotReady?", "expected": "runbooks/aks-node-notready.md", "category": "keyword"}
+{"question": "How do I list Key Vault secrets that expire soon with az keyvault secret list?", "expected": "runbooks/keyvault-secret-expiry.md", "category": "keyword"}
+{"question": "terraform force-unlock error acquiring the state lock", "expected": "runbooks/terraform-state-lock.md", "category": "keyword"}
+{"question": "How do I run terraform plan -refresh-only to detect drift?", "expected": "runbooks/terraform-drift.md", "category": "keyword"}
+{"question": "openssl s_client command to check certificate end date", "expected": "runbooks/certificate-dns-expiry.md", "category": "keyword"}
+{"question": "SQL error 10928 too many connections pg_stat_activity idle in transaction", "expected": "runbooks/db-connection-exhaustion.md", "category": "keyword"}
+{"question": "No space left on device, how to find big directories with du and clear docker images", "expected": "runbooks/disk-full-linux-vm.md", "category": "keyword"}
+{"question": "Application Insights dynamic threshold and evaluation window for flapping alerts", "expected": "runbooks/appinsights-alert-tuning.md", "category": "keyword"}
+{"question": "Service Bus dead letter queue MaxDeliveryCountExceeded", "expected": "runbooks/queue-backlog-service-bus.md", "category": "keyword"}
+{"question": "kubectl rollout undo to previous revision", "expected": "runbooks/rollback-bad-release.md", "category": "keyword"}
+{"question": "The pod exit code is 137 and the reason is OOMKilled, what limits should I set?", "expected": "runbooks/oomkilled-pods.md", "category": "multi_hop"}
+{"question": "Azure Monitor sends duplicate notifications per VM; how do I group them with alert processing rules?", "expected": "runbooks/azure-monitor-alert-noise.md", "category": "multi_hop"}
+{"question": "App Service health check path keeps removing instances and users see 503", "expected": "runbooks/app-service-health-check-restarts.md", "category": "multi_hop"}
+{"question": "After a bad deploy I need to roll back, but the release included a schema migration. What should I check first?", "expected": "runbooks/rollback-bad-release.md", "category": "multi_hop"}
+{"question": "Customers see a browser privacy warning about our website's identity proof being out of date", "expected": "runbooks/certificate-dns-expiry.md", "category": "paraphrase"}
+{"question": "Our nightly infrastructure-as-code preview shows changes nobody committed", "expected": "runbooks/terraform-drift.md", "category": "paraphrase"}
+{"question": "A teammate's laptop crashed mid-apply and now nobody can run the infra tool", "expected": "runbooks/terraform-state-lock.md", "category": "paraphrase"}
+{"question": "Orders are processed hours late because messages keep piling up unprocessed", "expected": "runbooks/queue-backlog-service-bus.md", "category": "paraphrase"}
+{"question": "The app can no longer reach the partner API because a stored credential lapsed", "expected": "runbooks/keyvault-secret-expiry.md", "category": "paraphrase"}
+{"question": "Containers keep dying because they exceed their allowed RAM", "expected": "runbooks/oomkilled-pods.md", "category": "paraphrase"}
+{"question": "The server's storage is completely filled up and nothing can write", "expected": "runbooks/disk-full-linux-vm.md", "category": "paraphrase"}
+{"question": "Too many people are paged for things that fix themselves within minutes", "expected": "runbooks/appinsights-alert-tuning.md", "category": "paraphrase"}
+{"question": "The database refuses new clients because every session slot is taken", "expected": "runbooks/db-connection-exhaustion.md", "category": "paraphrase"}
+{"question": "A worker machine in the cluster stopped reporting healthy and its workloads are stuck", "expected": "runbooks/aks-node-notready.md", "category": "paraphrase"}
+{"question": "Latest version misbehaves in production, how do I go back to the prior one quickly?", "expected": "runbooks/rollback-bad-release.md", "category": "paraphrase"}
+{"question": "Our web hosting platform keeps replacing healthy servers at random and requests fail briefly", "expected": "runbooks/app-service-health-check-restarts.md", "category": "paraphrase"}
+{"question": "Which security group allows SSH from anywhere?", "expected": "iac/network.tf", "category": "iac"}
+{"question": "Which web app has https_only set to false?", "expected": "iac/app_service.tf", "category": "iac"}
+{"question": "Which Terraform resource sets storage_encrypted to false?", "expected": "iac/database_aws.tf", "category": "iac"}
+{"question": "Where is the SQL server administrator password hardcoded?", "expected": "iac/sql.tf", "category": "iac"}
+{"question": "Which Key Vault definition enables purge protection and RBAC authorization?", "expected": "iac/keyvault.tf", "category": "iac"}
+{"question": "How is the AKS cluster autoscaler configured and which network policy does it use?", "expected": "iac/aks.tf", "category": "iac"}
+{"question": "Which module defines the Service Bus queue with a max delivery count of 5?", "expected": "iac/servicebus.tf", "category": "iac"}
+{"question": "Show the Bicep for the App Service with httpsOnly and minimum TLS 1.2", "expected": "iac/appservice.bicep", "category": "iac"}
+{"question": "Which storage account blocks public blob access and sets the minimum TLS version in Bicep?", "expected": "iac/storage.bicep", "category": "iac"}
+{"question": "Which NSG denies all inbound traffic except Front Door?", "expected": "iac/nsg.tf", "category": "iac"}
+{"question": "How do I fix a Jenkins pipeline that hangs on the Groovy sandbox approval?", "expected": null, "category": "unanswerable"}
+{"question": "How do I recover a HashiCorp Vault cluster that is sealed after restart?", "expected": null, "category": "unanswerable"}
+{"question": "What is the procedure for Redis cluster failover with Sentinel?", "expected": null, "category": "unanswerable"}
+{"question": "How do I rebalance Elasticsearch shards when a node runs out of heap?", "expected": null, "category": "unanswerable"}
+{"question": "How do I configure Istio mutual TLS between services in the mesh?", "expected": null, "category": "unanswerable"}
+{"question": "What are the steps to patch a Windows Server fleet with WSUS?", "expected": null, "category": "unanswerable"}
+{"question": "How do I repair a MongoDB replica set member stuck in RECOVERING?", "expected": null, "category": "unanswerable"}
+{"question": "How do I debug a failing Ansible playbook that cannot reach hosts over WinRM?", "expected": null, "category": "unanswerable"}
+{"question": "How do I tune Kafka consumer lag with partition reassignment?", "expected": null, "category": "unanswerable"}
+{"question": "How do I configure GitHub Actions self-hosted runners with autoscaling on AWS Lambda?", "expected": null, "category": "unanswerable"}
