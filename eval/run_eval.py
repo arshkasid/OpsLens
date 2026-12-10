@@ -262,6 +262,8 @@ def render_markdown(report: dict, k: int) -> str:
     lines += ["", ("abstention = correct refusals / unanswerable. false refusal = refusals / answerable. "
                    "Differences between modes of a few points are within noise at this sample size."),
               ""]
+    lines += [("Note: the shipped abstention thresholds were tuned on this same golden set, so "
+               "abstention and false-refusal figures are in-sample and optimistic."), ""]
     if report.get("gate"):
         g = report["gate"]
         lines.append(f"Gate mode: `{g['mode']}` -> {'PASS' if g['passed'] else 'FAIL'}")

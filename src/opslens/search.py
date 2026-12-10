@@ -34,6 +34,10 @@ MODES = ("bm25", "vector", "hybrid", "hybrid_rerank")
 DEFAULT_BM25_MIN = DEFAULT_MIN_SCORE
 DEFAULT_COSINE_MIN = 0.668
 DEFAULT_RERANK_MIN = -7.5
+# Hybrid refuses only when BOTH signals are weak (a strong semantic match is not vetoed by
+# low lexical overlap, and vice versa). Tuned on eval/golden.jsonl, so in-sample.
+DEFAULT_HYBRID_COSINE_MIN = 0.70
+DEFAULT_HYBRID_BM25_MIN = 8.0
 CANDIDATES = 20
 
 
@@ -69,6 +73,10 @@ class Searcher:
             if cosine_threshold is None else cosine_threshold
         self.rerank_min = _env("OPSLENS_RERANK_MIN", DEFAULT_RERANK_MIN) \
             if rerank_threshold is None else rerank_threshold
+        self.hybrid_cosine_min = cosine_threshold if cosine_threshold is not None else \
+            _env("OPSLENS_HYBRID_COSINE_MIN", DEFAULT_HYBRID_COSINE_MIN)
+        self.hybrid_bm25_min = bm25_min_score if bm25_min_score is not None else \
+            _env("OPSLENS_HYBRID_BM25_MIN", DEFAULT_HYBRID_BM25_MIN)
         self.embedder = embedder
         self.reranker = reranker
         self.cache: EmbeddingCache | None = None
@@ -111,8 +119,8 @@ class Searcher:
         fused = rrf([[pos[id(h.chunk)] for h in bm], [i for i, _ in vec]])
         if self.mode == "hybrid":
             hits = [Hit(chunks[i], s) for i, s in fused[:k]]
-            abstain = cos_top < self.cosine_min or bm_top < self.bm25_min
-            return Scored(hits, max(cos_top, 0.0), self.cosine_min, abstain, raw)
+            abstain = cos_top < self.hybrid_cosine_min and bm_top < self.hybrid_bm25_min
+            return Scored(hits, max(cos_top, 0.0), self.hybrid_cosine_min, abstain, raw)
 
         cand = [chunks[i] for i, _ in fused[:CANDIDATES]]
         assert self.reranker is not None

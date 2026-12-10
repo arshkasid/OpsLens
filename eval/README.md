@@ -62,3 +62,6 @@ shipped threshold is badly placed, not as a held-out estimate. Modes whose searc
 ## Tests
 
 `pytest tests/test_eval.py` checks the metric functions against a stub searcher, offline.
+
+Note: the default abstention thresholds in `opslens.search` were tuned on this golden set, so
+abstention and false-refusal numbers are in-sample.
