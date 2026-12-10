@@ -1,0 +1,33 @@
+#cloud-config
+package_update: true
+packages:
+  - docker.io
+  - git
+  - iptables-persistent
+write_files:
+  - path: /etc/systemd/system/opslens.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=OpsLens MCP server
+      After=docker.service network-online.target
+      Requires=docker.service
+
+      [Service]
+      Restart=always
+      ExecStartPre=-/usr/bin/docker rm -f opslens
+      ExecStartPre=/usr/bin/docker pull ${image}
+      ExecStart=/usr/bin/docker run --rm --name opslens -p ${mcp_port}:8000 -v /opt/opslens/data:/data:ro ${image}
+      ExecStop=/usr/bin/docker stop opslens
+
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - mkdir -p /opt/opslens/data
+  - if [ -n "${corpus_git_url}" ]; then git clone --depth 1 "${corpus_git_url}" /opt/opslens/data; fi
+  # Ubuntu images on OCI ship restrictive iptables rules; open the MCP port.
+  - iptables -I INPUT 6 -p tcp --dport ${mcp_port} -j ACCEPT
+  - netfilter-persistent save
+  - systemctl enable --now docker
+  - systemctl daemon-reload
+  - systemctl enable --now opslens.service

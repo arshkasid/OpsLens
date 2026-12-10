@@ -1,0 +1,21 @@
+services:
+  opslens:
+    build: .
+    image: opslens:local
+    ports:
+      # Bound to localhost only. Put TLS and auth in front before exposing (see docs/CLIENTS.md).
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./data:/data:ro
+    environment:
+      OPSLENS_CORPUS: /data
+      # OPSLENS_MODE and OPSLENS_EMBEDDER are read by opslens; uncomment to override defaults.
+      # OPSLENS_MODE: hybrid
+      # OPSLENS_EMBEDDER: BAAI/bge-small-en-v1.5
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

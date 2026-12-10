@@ -1,15 +1,76 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FASTEMBED_CACHE_PATH: ${{ github.workspace }}/.fastembed_cache
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed_cache
+          key: fastembed-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: fastembed-${{ runner.os }}-
+      - run: pip install -e ".[dev,ml]"
+      - run: ruff check .
+      - name: Tests (PRs skip slow)
+        if: github.event_name == 'pull_request'
+        run: pytest -q -m "not slow"
+      - name: Tests (all)
+        if: github.event_name != 'pull_request'
+        run: pytest -q
+
+  eval-gate:
+    runs-on: ubuntu-latest
+    needs: test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -e ".[dev]"
-      - run: ruff check .
-      - run: pytest -q
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/cache@v4
+        with:
+          path: .fastembed_cache
+          key: fastembed-${{ runner.os }}-${{ hashFiles('pyproject.toml') }}
+          restore-keys: fastembed-${{ runner.os }}-
+      - run: pip install -e ".[dev,ml]"
       - name: Retrieval eval gate
-        run: python eval/run_eval.py
+        run: python eval/run_eval.py --gate
+      - name: Publish report
+        if: always()
+        run: |
+          if [ -f eval/results/latest.md ]; then
+            cat eval/results/latest.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No eval report produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval/results/latest.md
+          if-no-files-found: warn
