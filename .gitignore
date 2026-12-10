@@ -7,3 +7,4 @@ dist/
 *.egg-info/
 .env
 .opslens_cache/
+.opslens_cache_test/
