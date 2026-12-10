@@ -1,0 +1,3 @@
+{"question": "Why is my App Service CPU high after a deploy?", "expected": "runbooks/high-cpu-app-service.md"}
+{"question": "The release pipeline fails at deploy but the build passes", "expected": "runbooks/failed-pipeline-deploy.md"}
+{"question": "Which security group allows SSH from anywhere?", "expected": "iac/network.tf"}
