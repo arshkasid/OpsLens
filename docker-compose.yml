@@ -9,9 +9,11 @@ services:
       - ./data:/data:ro
     environment:
       OPSLENS_CORPUS: /data
+      # Embedding cache must be writable; /data and the root filesystem are read-only.
+      OPSLENS_CACHE_DIR: /tmp/opslens_cache
       # OPSLENS_MODE and OPSLENS_EMBEDDER are read by opslens; uncomment to override defaults.
-      # OPSLENS_MODE: hybrid
-      # OPSLENS_EMBEDDER: BAAI/bge-small-en-v1.5
+      # OPSLENS_MODE: hybrid_rerank   (bm25 | vector | hybrid | hybrid_rerank)
+      # OPSLENS_EMBEDDER: fastembed   (fastembed | ollama | hashing)
     read_only: true
     tmpfs:
       - /tmp

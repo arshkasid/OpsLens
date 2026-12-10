@@ -6,7 +6,7 @@ cross-encoder reorders the fused candidates).
 Abstention (returning no hits) is decided per mode from a raw signal:
   bm25           top BM25 score          < bm25_min_score
   vector         top cosine similarity   < cosine_threshold
-  hybrid         top cosine < cosine_threshold AND top BM25 < bm25_min_score
+  hybrid         top cosine < cosine_threshold OR top BM25 < bm25_min_score
   hybrid_rerank  top cross-encoder score < rerank_threshold
 Thresholds are constructor params, overridable by env OPSLENS_BM25_MIN,
 OPSLENS_COSINE_MIN, OPSLENS_RERANK_MIN. Tune them on eval/golden.jsonl: run
@@ -23,15 +23,17 @@ from pathlib import Path
 from .embeddings import Embedder, EmbeddingCache, make_embedder
 from .hybrid import rrf
 from .rerank import CrossEncoderReranker, Reranker
-from .retrieval import Hit, Index
+from .retrieval import DEFAULT_MIN_SCORE, Hit, Index
 from .vector import VectorIndex
 
 MODES = ("bm25", "vector", "hybrid", "hybrid_rerank")
-# Calibrated on data/ with bge-small-en-v1.5 and ms-marco-MiniLM-L-6-v2 (see README of
-# the report / eval). Different models need different values.
-DEFAULT_BM25_MIN = 1.0
-DEFAULT_COSINE_MIN = 0.55
-DEFAULT_RERANK_MIN = 0.0
+# Calibrated on data/ + eval/golden.jsonl (38 answerable, 10 unanswerable) with
+# bge-small-en-v1.5 and ms-marco-MiniLM-L-6-v2: each threshold is the value that refuses
+# 60-70% of unanswerable questions while wrongly refusing <=13% of answerable ones. BM25 scores
+# depend on corpus size and the models change cosine/rerank scales: re-tune after changes.
+DEFAULT_BM25_MIN = DEFAULT_MIN_SCORE
+DEFAULT_COSINE_MIN = 0.668
+DEFAULT_RERANK_MIN = -7.5
 CANDIDATES = 20
 
 
@@ -109,7 +111,7 @@ class Searcher:
         fused = rrf([[pos[id(h.chunk)] for h in bm], [i for i, _ in vec]])
         if self.mode == "hybrid":
             hits = [Hit(chunks[i], s) for i, s in fused[:k]]
-            abstain = cos_top < self.cosine_min and bm_top < self.bm25_min
+            abstain = cos_top < self.cosine_min or bm_top < self.bm25_min
             return Scored(hits, max(cos_top, 0.0), self.cosine_min, abstain, raw)
 
         cand = [chunks[i] for i, _ in fused[:CANDIDATES]]

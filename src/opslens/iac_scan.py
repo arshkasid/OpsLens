@@ -27,6 +27,24 @@ _RULES = [
      "Encryption is explicitly disabled."),
     ("http-only", "medium", re.compile(r'(https_only|enforce_https)\s*=\s*false', re.IGNORECASE),
      "HTTPS is not enforced."),
+    # Bicep uses `key: value` (colon) and single-quoted strings.
+    ("http-only", "medium",
+     re.compile(r"(httpsOnly|supportsHttpsTrafficOnly)\s*:\s*false", re.IGNORECASE),
+     "HTTPS is not enforced."),
+    ("weak-tls", "medium",
+     re.compile(r"(minimumTlsVersion|minTlsVersion|minimalTlsVersion)\s*[:=]\s*['\"]?(TLS1_[01]|1\.[01])\b",
+                re.IGNORECASE),
+     "Minimum TLS version is below 1.2."),
+    ("public-bucket", "high", re.compile(r"allowBlobPublicAccess\s*[:=]\s*true", re.IGNORECASE),
+     "Blob public access is allowed."),
+    ("public-bucket", "high",
+     re.compile(r"(publicAccess|allow_nested_items_to_be_public)\s*[:=]\s*['\"]?(Blob|Container|true)\b",
+                re.IGNORECASE),
+     "Container or blob data is publicly readable."),
+    ("unencrypted-storage", "medium",
+     re.compile(r"(requireInfrastructureEncryption|encryptionEnabled|encrypted)\s*:\s*false",
+                re.IGNORECASE),
+     "Encryption is explicitly disabled."),
 ]
 
 

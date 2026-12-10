@@ -33,7 +33,8 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     FASTEMBED_CACHE_PATH=/opt/models \
     HF_HUB_OFFLINE=1 \
-    OPSLENS_CORPUS=/data
+    OPSLENS_CORPUS=/data \
+    OPSLENS_CACHE_DIR=/tmp/opslens_cache
 
 RUN groupadd --system --gid 10001 opslens \
  && useradd --system --uid 10001 --gid opslens --no-create-home --shell /usr/sbin/nologin opslens \

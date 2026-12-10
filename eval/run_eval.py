@@ -168,7 +168,9 @@ def gate_failures(overall: dict, k: int) -> list[str]:
 # ---------------------------------------------------------------------------
 # Threshold tuning
 # ---------------------------------------------------------------------------
-def _top_score(scored: list[Any]) -> float:
+def _top_score(scored: Any) -> float:
+    if hasattr(scored, "signal"):  # opslens.search.Scored: the mode's own abstention signal
+        return float(scored.signal)
     if not scored:
         return 0.0
     first = scored[0]
@@ -299,10 +301,10 @@ def main(argv: list[str] | None = None) -> int:
     rows = load_golden(Path(args.golden))
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
     try:
-        from opslens.hybrid import build_searcher
+        from opslens.search import build_searcher
     except ImportError as e:
         build_searcher = None
-        import_err = f"opslens.hybrid not importable ({e})"
+        import_err = f"opslens.search not importable ({e})"
 
     report: dict[str, Any] = {"k": args.k, "n_questions": len(rows), "modes": {}}
     tune: dict[str, Any] = {}

@@ -12,6 +12,7 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 
 async def _session_call(fn):
     env = {**os.environ, "OPSLENS_MODE": "hybrid", "OPSLENS_EMBEDDER": "hashing",
+           "OPSLENS_COSINE_MIN": "0.0", "OPSLENS_BM25_MIN": "1.0",
            "OPSLENS_CACHE_DIR": str(DATA.parent / ".opslens_cache_test")}
     params = StdioServerParameters(command=sys.executable, args=["-m", "opslens.server",
                                    "--corpus", str(DATA)], env=env)

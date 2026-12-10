@@ -66,11 +66,13 @@ def test_vector_abstains_above_threshold(tmp_path):
     assert s.search_scored("high cpu app service").hits  # raw scores still available
 
 
-def test_hybrid_abstains_when_both_signals_weak(tmp_path):
+def test_hybrid_abstains_when_either_signal_weak(tmp_path):
     s = build_searcher(DATA, "hybrid", embedder=HashingEmbedder(), cache_dir=tmp_path,
                        cosine_threshold=0.99)
     assert s.search("quantum banana recipe") == []
-    assert s.search("pipeline deploy stage failed service connection")  # bm25 rescues
+    ok = build_searcher(DATA, "hybrid", embedder=HashingEmbedder(), cache_dir=tmp_path,
+                        cosine_threshold=0.0, bm25_min_score=1.0)
+    assert ok.search("pipeline deploy stage failed service connection")
 
 
 def test_rerank_abstains_below_threshold(tmp_path):

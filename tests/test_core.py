@@ -42,3 +42,20 @@ def test_scan_rejects_path_escape():
 
     with pytest.raises(ValueError):
         scan_dir(DATA, "../")
+
+
+def test_scan_flags_bicep_colon_syntax():
+    from opslens.iac_scan import scan_text
+
+    src = ("resource a 'x' = {\n  properties: {\n    httpsOnly: false\n"
+           "    minimumTlsVersion: 'TLS1_0'\n    allowBlobPublicAccess: true\n"
+           "    encrypted: false\n  }\n}\n")
+    rules = {f.rule for f in scan_text("a.bicep", src)}
+    assert {"http-only", "weak-tls", "public-bucket", "unencrypted-storage"} <= rules
+    assert scan_text("b.bicep", "httpsOnly: true\nminimumTlsVersion: 'TLS1_2'\n") == []
+
+
+def test_stopwords_do_not_match():
+    from opslens.retrieval import tokenize
+
+    assert tokenize("How do I fix the pipeline") == ["fix", "pipeline"]

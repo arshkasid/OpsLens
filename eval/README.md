@@ -14,7 +14,7 @@ corpus-relative path, or `null` for questions the corpus cannot answer. Categori
 ## Modes
 
 `bm25`, `vector`, `hybrid` (RRF fusion), `hybrid_rerank`, built with
-`opslens.hybrid.build_searcher(corpus, mode)`. A mode that cannot load (for example `fastembed`
+`opslens.search.build_searcher(corpus, mode)`. A mode that cannot load (for example `fastembed`
 is not installed or the model cannot be downloaded) is reported as `skipped` with the reason,
 and the run continues.
 
@@ -53,7 +53,7 @@ available of hybrid, vector, bm25) against the constants at the top of `run_eval
 ## Tuning abstention
 
 `--tune` calls `Searcher.search_scored(query, k)` for every question, takes the top raw score,
-and treats "answer if top score >= t" for each observed score t. It prints the t with the best
+(for the `Scored` object, its `signal`: BM25 score, cosine, or cross-encoder score depending on mode; for `hybrid` this is the cosine only) and treats "answer if signal >= t" for each observed score t. It prints the t with the best
 macro F1 (mean of the F1 for the answer class and the F1 for the refuse class). The threshold is
 fit on the same questions it is scored on, so it is optimistic; use it to see whether the
 shipped threshold is badly placed, not as a held-out estimate. Modes whose searcher lacks
